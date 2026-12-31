@@ -42,7 +42,7 @@ pub const RenderBundle = opaque {};
 pub const RenderBundleEncoder = opaque {};
 pub const RenderPassEncoder = opaque {};
 pub const RenderPipeline = opaque {};
-pub const Sample = opaque {};
+pub const Sampler = opaque {};
 pub const ShaderModule = opaque {};
 pub const Surface = opaque {};
 pub const Texture = opaque {};
@@ -281,7 +281,7 @@ pub const OptionalBool = enum(u32) {
     undef = 0x00000002, // undefined -> undef
     force32 = 0x7FFFFFFF,
 };
-pub const ErrorScopeStatus = enum(u32) {
+pub const PopErrorScopeStatus = enum(u32) {
     success = 0x00000001,
     callback_cancelled = 0x00000002,
     err = 0x00000003, // error -> err
@@ -686,6 +686,790 @@ pub const TextureUsage = packed struct(u64) {
     transient_attachment: bool = false,
 
     _pad: u58 = 0,
+};
+
+// Callbacks
+
+pub const BufferMapCallback = *const fn (
+    status: MapAsyncStatus,
+    message: StringView,
+    userdata1: ?*anyopaque,
+    userdata2: ?*anyopaque,
+) callconv(.c) void;
+
+pub const CompilationInfoCallback = *const fn (
+    status: CompilationInfoRequestStatus,
+    compilation_info: *const CompilationInfo,
+    userdata1: ?*anyopaque,
+    userdata2: ?*anyopaque,
+) callconv(.c) void;
+
+pub const CreateComputePipelineAsyncCallback = *const fn (
+    status: CreatePipelineAsyncStatus,
+    pipeline: ?*ComputePipeline,
+    message: StringView,
+    userdata1: ?*anyopaque,
+    userdata2: ?*anyopaque,
+) callconv(.c) void;
+
+pub const CreateRenderPipelineAsyncCallback = *const fn (
+    status: CreatePipelineAsyncStatus,
+    pipeline: ?*RenderPipeline,
+    message: StringView,
+    userdata1: ?*anyopaque,
+    userdata2: ?*anyopaque,
+) callconv(.c) void;
+
+pub const DeviceLostCallback = *const fn (
+    device: *const ?*Device,
+    reason: DeviceLostReason,
+    message: StringView,
+    userdata1: ?*anyopaque,
+    userdata2: ?*anyopaque,
+) callconv(.c) void;
+
+pub const PopErrorScopeCallback = *const fn (
+    status: PopErrorScopeStatus,
+    type: ErrorType,
+    message: StringView,
+    userdata1: ?*anyopaque,
+    userdata2: ?*anyopaque,
+) callconv(.c) void;
+
+pub const QueueWorkDoneCallback = *const fn (
+    status: QueueWorkDoneStatus,
+    message: StringView,
+    userdata1: ?*anyopaque,
+    userdata2: ?*anyopaque,
+) callconv(.c) void;
+
+pub const RequestAdapterCallback = *const fn (
+    status: RequestAdapterStatus,
+    adapter: ?*Adapter,
+    message: StringView,
+    userdata1: ?*anyopaque,
+    userdata2: ?*anyopaque,
+) callconv(.c) void;
+
+pub const RequestDeviceCallback = *const fn (
+    status: RequestDeviceStatus,
+    device: ?*Device,
+    message: StringView,
+    userdata1: ?*anyopaque,
+    userdata2: ?*anyopaque,
+) callconv(.c) void;
+
+pub const UncapturedErrorCallback = *const fn (
+    device: *const ?*Device,
+    type: ErrorType,
+    message: StringView,
+    userdata1: ?*anyopaque,
+    userdata2: ?*anyopaque,
+) callconv(.c) void;
+
+// Structs
+
+pub const ChainedStruct = extern struct {
+    next: ?*ChainedStruct = null,
+    s_type: SType,
+};
+
+pub const BufferMapCallbackInfo = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    mode: CallbackMode = @fromBackingInt(0),
+    callback: ?BufferMapCallback = null,
+    userdata1: ?*anyopaque = null,
+    userdata2: ?*anyopaque = null,
+};
+
+pub const CompilationInfoCallbackInfo = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    mode: CallbackMode = @fromBackingInt(0),
+    callback: ?CompilationInfoCallback = null,
+    userdata1: ?*anyopaque = null,
+    userdata2: ?*anyopaque = null,
+};
+
+pub const CreateComputePipelineAsyncCallbackInfo = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    mode: CallbackMode = @fromBackingInt(0),
+    callback: ?CreateComputePipelineAsyncCallback = null,
+    userdata1: ?*anyopaque = null,
+    userdata2: ?*anyopaque = null,
+};
+
+pub const CreateRenderPipelineAsyncCallbackInfo = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    mode: CallbackMode = @fromBackingInt(0),
+    callback: ?CreateRenderPipelineAsyncCallback = null,
+    userdata1: ?*anyopaque = null,
+    userdata2: ?*anyopaque = null,
+};
+
+pub const DeviceLostCallbackInfo = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    mode: CallbackMode = @fromBackingInt(0),
+    callback: ?DeviceLostCallback = null,
+    userdata1: ?*anyopaque = null,
+    userdata2: ?*anyopaque = null,
+};
+
+pub const PopErrorScopeCallbackInfo = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    mode: CallbackMode = @fromBackingInt(0),
+    callback: ?PopErrorScopeCallback = null,
+    userdata1: ?*anyopaque,
+    userdata2: ?*anyopaque,
+};
+
+pub const QueueWorkDoneCallbackInfo = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    mode: CallbackMode = @fromBackingInt(0),
+    callback: ?QueueWorkDoneCallback = null,
+    userdata1: ?*anyopaque = null,
+    userdata2: ?*anyopaque = null,
+};
+
+pub const RequestAdapterCallbackInfo = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    mode: CallbackMode = @fromBackingInt(0),
+    callback: ?RequestAdapterCallback = null,
+    userdata1: ?*anyopaque = null,
+    userdata2: ?*anyopaque = null,
+};
+
+pub const RequestDeviceCallbackInfo = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    mode: CallbackMode = @fromBackingInt(0),
+    callback: ?RequestDeviceCallback = null,
+    userdata1: ?*anyopaque = null,
+    userdata2: ?*anyopaque = null,
+};
+
+pub const UncapturedErrorCallbackInfo = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    callback: ?UncapturedErrorCallback = null,
+    userdata1: ?*anyopaque = null,
+    userdata2: ?*anyopaque = null,
+};
+
+pub const AdapterInfo = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    vendor: StringView = .{},
+    architecture: StringView = .{},
+    device: StringView = .{},
+    description: StringView = .{},
+    backend_type: BackendType = .undef,
+    adapter_type: AdapterType = @fromBackingInt(0),
+    vendor_id: u32 = 0,
+    device_id: u32 = 0,
+    subgroup_min_size: u32 = 0,
+    subgroup_max_size: u32 = 0,
+};
+
+pub const BlendComponent = extern struct {
+    operation: BlendOperation = .undef,
+    src_factor: BlendFactor = .undef,
+    dst_factor: BlendFactor = .undef,
+};
+
+pub const BufferBindingLayout = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    type: BufferBindingType = .undef,
+    has_dynamic_offset: u32 = wgpu_false,
+    min_binding_size: u64 = 0,
+};
+
+pub const BufferDescriptor = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    label: StringView = .{},
+    usage: BufferUsage = .none,
+    size: u46 = 0,
+    mapped_at_creation: Bool = wgpu_false,
+};
+
+pub const Color = extern struct {
+    r: f64 = 0.0,
+    g: f64 = 0.0,
+    b: f64 = 0.0,
+    a: f64 = 0.0,
+};
+
+pub const CommandBufferDescriptor = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    label: StringView = .{},
+};
+
+pub const CommandEncoderDescriptor = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    label: StringView = .{},
+};
+
+pub const CompatabilityModeLimits = extern struct {
+    chain: ChainedStruct,
+    max_storage_buffers_in_vertex_stage: u32 = limit_u32_undefined,
+    max_storage_textures_in_vertex_stage: u32 = limit_u32_undefined,
+    max_storage_buffers_in_fragment_stage: u32 = limit_u32_undefined,
+    max_storage_textures_in_fragment_stage: u32 = limit_u32_undefined,
+};
+
+pub const CompilationMessage = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    message: StringView = .{},
+    type: CompilationMessageType = @fromBackingInt(0),
+    line_num: u64 = 0,
+    line_pos: u64 = 0,
+    offset: u64 = 0,
+    length: u64 = 0,
+};
+
+pub const ConstantEntry = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    key: StringView = .{},
+    value: f64 = 0.0,
+};
+
+pub const Extent3D = extern struct {
+    width: u32 = 0,
+    height: u32 = 1,
+    depth_or_array_layers: u32 = 1,
+};
+
+pub const ExternalTextureBindingEntry = extern struct {
+    chain: ChainedStruct = .{ .s_type = .external_texture_binding_entry },
+    external_texture: ?*ExternalTexture = null,
+};
+
+pub const ExternalTextureBindingLayout = extern struct {
+    chain: ChainedStruct = .{ .s_type = .external_texture_binding_layout },
+};
+
+pub const Future = extern struct {
+    id: u64 = 0,
+};
+
+pub const InstanceLimits = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    timed_wait_any_max_count: usize = 0,
+};
+
+pub const MultisampleState = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    count: u32 = 1,
+    mask: u32 = 0xFFFFFFFF,
+    alpha_to_coverage_enabled: Bool = wgpu_false,
+};
+
+pub const Origin3D = extern struct {
+    x: u32 = 0,
+    y: u32 = 0,
+    z: u32 = 0,
+};
+
+pub const PassTimestampWrites = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    query_set: ?*QuerySet = null,
+    beginning_of_pass_write_index: u32 = query_set_index_undefined,
+    end_of_pass_write_index: u32 = query_set_index_undefined,
+};
+
+pub const PipelineLayoutDescriptor = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    label: StringView = .{},
+    bind_group_layout_count: usize = 0,
+    bind_group_layouts: ?[*]const *BindGroupLayout = null,
+    immediate_size: u32 = 0,
+};
+
+pub const PrimitiveState = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    topology: PrimitiveTopology = .undef,
+    strip_index_format: IndexFormat = .undef,
+    front_face: FrontFace = .undef,
+    cull_mode: CullMode = .undef,
+    unclipped_depth: Bool = wgpu_false,
+};
+
+pub const QuerySetDescriptor = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    label: StringView = .{},
+    type: QueryType = @fromBackingInt(0),
+    count: u32 = 0,
+};
+
+pub const QueueDescriptor = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    label: StringView = .{},
+};
+
+pub const RenderBundleDescriptor = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    label: StringView = .{},
+};
+
+pub const RenderBundleEncoderDescriptor = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    label: StringView = .{},
+    color_format_count: usize = 0,
+    color_formats: ?[*]const TextureFormat = null,
+    depth_stencil_format: TextureFormat = .undef,
+    sample_count: u32 = 1,
+    depth_read_only: Bool = wgpu_false,
+    stencil_read_only: Bool = wgpu_false,
+};
+
+pub const RenderPassDepthStencilAttachment = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    view: ?*TextureView = null,
+    depth_load_op: LoadOp = .undef,
+    depth_store_op: StoreOp = .undef,
+    depth_clear_value: f32 = depth_clear_value_undefined,
+    depth_read_only: Bool = wgpu_false,
+    stencil_load_op: LoadOp = .undef,
+    stencil_store_op: StoreOp = .undef,
+    stencil_clear_value: u32 = 0,
+    stencil_read_only: Bool = wgpu_false,
+};
+
+pub const RenderPassMaxDrawCount = extern struct {
+    chain: ChainedStruct,
+    max_draw_count: u64 = 50000000,
+};
+
+pub const RequestAdapterWebXROptions = extern struct {
+    chain: ChainedStruct,
+    xr_compatible: Bool = wgpu_false,
+};
+
+pub const SamplerBindingLayout = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    type: SamplerBindingType = .undef,
+};
+
+pub const SamplerDescriptor = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    label: StringView = .{},
+    address_mode_u: AddressMode = .undef,
+    address_mode_v: AddressMode = .undef,
+    address_mode_w: AddressMode = .undef,
+    mag_filter: FilterMode = .undef,
+    min_filter: FilterMode = .undef,
+    mipmap_filter: MipmapFilterMode = .undef,
+    lod_min_clamp: f32 = 0.0,
+    lod_max_clamp: f32 = 32.0,
+    compare: CompareFunction = .undef,
+    max_anisotropy: u16 = 1,
+};
+
+pub const ShaderSourceSpirv = extern struct {
+    chain: ChainedStruct = .{ .s_type = .shader_source_spirv },
+    code_size: u32 = 0,
+    code: ?[*]const u32 = null,
+};
+
+pub const ShaderSourceWGSL = extern struct {
+    chain: ChainedStruct,
+    code: StringView = .{},
+};
+
+pub const StencilFaceState = extern struct {
+    compare: CompareFunction = .undef,
+    fail_op: StencilOperation = .undef,
+    depth_fail_op: StencilOperation = .undef,
+    pass_op: StencilOperation = .undef,
+};
+
+pub const StorageTextureBindingLayout = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    access: StorageTextureAccess = .undef,
+    format: TextureFormat = .undef,
+    view_dimension: TextureViewDimension = .undef,
+};
+
+pub const SupportedFeatures = extern struct {
+    feature_count: usize = 0,
+    features: ?[*]const FeatureName = null,
+};
+
+pub const SupportedInstanceFeatures = extern struct {
+    feature_count: usize = 0,
+    features: ?[*]const InstanceFeatureName = null,
+};
+
+pub const SupportedWGSLLanguageFeatures = extern struct {
+    feature_count: usize = 0,
+    features: ?[*]const WGSLLanguageFeatureName = null,
+};
+
+pub const SurfaceCapabilities = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    usages: TextureUsage = .none,
+    format_count: usize = 0,
+    formats: ?[*]const TextureFormat = null,
+    present_mode_count: usize = 0,
+    present_modes: ?[*]const PresentMode = null,
+    alpha_mode_count: usize = 0,
+    alpha_modes: ?[*]const CompositeAlphaMode = null,
+};
+
+pub const SurfaceColorManagement = extern struct {
+    chain: ChainedStruct,
+    color_space: PredefinedColorSpace = @fromBackingInt(0),
+    tone_mapping_mode: ToneMappingMode = @fromBackingInt(0),
+};
+
+pub const SurfaceConfiguration = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    device: ?*Device = null,
+    format: TextureFormat = .undef,
+    usage: TextureUsage = .{ .render_attachment = true },
+    width: u32 = 0,
+    height: u32 = 0,
+    view_format_count: usize = 0,
+    view_formats: ?[*]const TextureFormat = null,
+    alpha_mode: CompositeAlphaMode = .auto,
+    present_mode: PresentMode = .undef,
+};
+
+pub const SurfaceSourceAndroidNativeWindow = extern struct {
+    chain: ChainedStruct,
+    window: ?*anyopaque = null,
+};
+
+pub const SurfaceSourceMetalLayer = extern struct {
+    chain: ChainedStruct,
+    layer: ?*anyopaque = null,
+};
+
+pub const SurfaceSourceWaylandSurface = extern struct {
+    chain: ChainedStruct,
+    display: ?*anyopaque = null,
+    surface: ?*anyopaque = null,
+};
+
+pub const SurfaceSourceWindowsHWND = extern struct {
+    chain: ChainedStruct,
+    hinstance: ?*anyopaque = null,
+    hwnd: ?*anyopaque = null,
+};
+
+pub const SurfaceSourceXCBWindow = extern struct {
+    chain: ChainedStruct,
+    connection: ?*anyopaque = null,
+    window: u32 = null,
+};
+
+pub const SurfaceSourceXlibWindow = extern struct {
+    chain: ChainedStruct,
+    display: ?*anyopaque = null,
+    window: u64 = 0,
+};
+
+pub const SurfaceTexture = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    texture: ?*Texture = null,
+    status: SurfaceGetCurrentTextureStatus = @fromBackingInt(0),
+};
+
+pub const TexelCopyBufferLayout = extern struct {
+    offset: u64 = 0,
+    bytes_per_row: u32 = copy_stride_undefined,
+    rows_per_image: u32 = copy_stride_undefined,
+};
+
+pub const TextureBindingLayout = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    sample_type: TextureSampleType = .undef,
+    view_dimension: TextureViewDimension = .undef,
+    multisampled: Bool = wgpu_false,
+};
+
+pub const TextureBindingViewDimension = extern struct {
+    chain: ChainedStruct,
+    texture_binding_view_dimension: TextureViewDimension = .undef,
+};
+
+pub const TextureComponentSwizzle = extern struct {
+    r: ComponentSwizzle = .undef,
+    g: ComponentSwizzle = .undef,
+    b: ComponentSwizzle = .undef,
+    a: ComponentSwizzle = .undef,
+};
+
+pub const VertexAttribute = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    format: VertexFormat = @fromBackingInt(0),
+    offset: u64 = 0,
+    shader_location: u32 = 0,
+};
+
+pub const BindGroupEntry = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    binding: u32 = 0,
+    buffer: ?*Buffer = null,
+    offset: u64 = 0,
+    size: u64 = whole_size,
+    sampler: ?*Sampler = null,
+    texture_view: ?*TextureView = null,
+};
+
+pub const BindGroupLayoutEntry = extern struct {
+    next_in_Chain: ?*ChainedStruct = null,
+    binding: u32 = 0,
+    visibility: ShaderStage = .none,
+    binding_array_size: u32 = 0,
+    buffer: BufferBindingLayout = .{ .type = .binding_not_used },
+    sampler: SamplerBindingLayout = .{ .type = .binding_not_used },
+    texture: TextureBindingLayout = .{ .sample_type = .binding_not_used },
+    storage_texture: StorageTextureBindingLayout = .{ .access = .binding_not_used },
+};
+
+pub const BlendState = extern struct {
+    color: BlendComponent = .{},
+    alpha: BlendComponent = .{},
+};
+
+pub const CompilationInfo = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    message_count: usize = 0,
+    messages: ?[*]const CompilationMessage = null,
+};
+
+pub const ComputePassDescriptor = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    label: StringView = .{},
+    timestamp_writes: ?[*]const PassTimestampWrites = null,
+};
+
+pub const ComputeState = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    module: ?*ShaderModule = null,
+    entry_point: StringView = .{},
+    constant_count: usize = 0,
+    constants: ?*const ConstantEntry = null,
+};
+
+pub const DepthStencilState = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    format: TextureFormat = .undef,
+    depth_write_enabled: OptionalBool = .undef,
+    depth_compare: CompareFunction = .undef,
+    stencil_front: StencilFaceState = .{},
+    stencil_back: StencilFaceState = .{},
+    stencil_read_mask: u32 = 0xFFFFFFFF,
+    stencil_write_mask: u32 = 0xFFFFFFFF,
+    depth_bias: i32 = 0,
+    depth_bias_slope_scale: f32 = 0.0,
+    depth_bias_clamp: f32 = 0.0,
+};
+
+pub const FutureWaitInfo = extern struct {
+    future: Future = .{},
+    completed: Bool = wgpu_false,
+};
+
+pub const InstanceDescriptor = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    required_feature_count: usize = 0,
+    required_features: ?[*]const InstanceFeatureName = null,
+    required_limits: ?*const InstanceLimits = null,
+};
+
+pub const Limits = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    max_texture_dimension_1d: u32 = limit_u32_undefined,
+    max_texture_dimension_2d: u32 = limit_u32_undefined,
+    max_texture_dimension_3d: u32 = limit_u32_undefined,
+    max_texture_array_layers: u32 = limit_u32_undefined,
+    max_bind_groups: u32 = limit_u32_undefined,
+    max_bind_groups_plus_vertex_buffers: u32 = limit_u32_undefined,
+    max_bindings_per_bind_group: u32 = limit_u32_undefined,
+    max_dynamic_uniform_buffers_per_pipeline_layout: u32 = limit_u32_undefined,
+    max_dynamic_storage_buffers_per_pipeline_layout: u32 = limit_u32_undefined,
+    max_sampled_textures_per_shader_stage: u32 = limit_u32_undefined,
+    max_samplers_per_shader_stage: u32 = limit_u32_undefined,
+    max_storage_buffers_per_shader_stage: u32 = limit_u32_undefined,
+    max_storage_textures_per_shader_stage: u32 = limit_u32_undefined,
+    max_uniform_buffers_per_shader_stage: u32 = limit_u32_undefined,
+    max_uniform_buffer_binding_size: u64 = limit_u64_undefined,
+    max_storage_buffer_binding_size: u64 = limit_u64_undefined,
+    min_uniform_buffer_offset_alignment: u32 = limit_u32_undefined,
+    min_storage_buffer_offset_alignment: u32 = limit_u32_undefined,
+    max_vertex_buffers: u32 = limit_u32_undefined,
+    max_buffer_size: u64 = limit_u64_undefined,
+    max_vertex_attributes: u32 = limit_u32_undefined,
+    max_vertex_buffer_array_stride: u32 = limit_u32_undefined,
+    max_inter_stage_shader_variables: u32 = limit_u32_undefined,
+    max_color_attachments: u32 = limit_u32_undefined,
+    max_color_attachment_bytes_per_sample: u32 = limit_u32_undefined,
+    max_compute_workgroup_storage_size: u32 = limit_u32_undefined,
+    max_compute_invocations_per_workgroup: u32 = limit_u32_undefined,
+    max_compute_workgroup_sizeX: u32 = limit_u32_undefined,
+    max_compute_workgroup_sizeY: u32 = limit_u32_undefined,
+    max_compute_workgroup_sizeZ: u32 = limit_u32_undefined,
+    max_compute_workgroups_per_dimension: u32 = limit_u32_undefined,
+    max_immediate_size: u32 = limit_u32_undefined,
+};
+
+pub const RenderPassColorAttachment = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    view: ?*TextureView = null,
+    depth_slice: u32 = depth_slice_undefined,
+    resolve_target: ?*TextureView = null,
+    load_op: LoadOp = .undef,
+    store_op: StoreOp = .undef,
+    clear_value: Color = .{},
+};
+
+pub const RequestAdapterOptions = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    feature_level: FeatureLevel = .undef,
+    power_preference: PowerPreference = .undef,
+    force_fallback_adapter: Bool = wgpu_false,
+    backend_type: BackendType = .undef,
+    compatible_surface: ?*Surface = null,
+};
+
+pub const ShaderModuleDescriptor = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    label: StringView = .{},
+};
+
+pub const SurfaceDescriptor = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    label: StringView = .{},
+};
+
+pub const TexelCopyBufferInfo = extern struct {
+    layout: TexelCopyBufferLayout = .{},
+    buffer: ?*Buffer = null,
+};
+
+pub const TexelCopyTextureInfo = extern struct {
+    texture: ?*Texture = null,
+    mip_level: u32 = 0,
+    origin: Origin3D = .{},
+    aspect: TextureAspect = .undef,
+};
+
+pub const TextureComponentSwizzleDescriptor = extern struct {
+    chain: ChainedStruct,
+    swizzle: TextureComponentSwizzle = .{},
+};
+
+pub const TextureDescriptor = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    label: StringView = .{},
+    usage: TextureUsage = .none,
+    dimension: TextureDimension = .undef,
+    size: Extent3D = .{},
+    format: TextureFormat = .undef,
+    mip_level_count: u32 = 1,
+    sample_count: u32 = 1,
+    view_format_count: usize = 0,
+    view_formats: ?[*]const TextureFormat = null,
+};
+
+pub const VertexBufferLayout = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    step_mode: VertexStepMode = .undef,
+    array_stride: u64 = 0,
+    attribute_count: usize = 0,
+    attributes: ?[*]const VertexAttribute = null,
+};
+
+pub const BindGroupDescriptor = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    label: StringView = .{},
+    layout: ?*BindGroupLayout = null,
+    entry_count: usize = 0,
+    entries: ?[*]const BindGroupEntry = null,
+};
+
+pub const BindGroupLayoutDescriptor = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    label: StringView = .{},
+    entry_count: usize = 0,
+    entries: ?[*]const BindGroupLayoutEntry = null,
+};
+
+pub const ColorTargetState = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    format: TextureFormat = .undef,
+    blend: ?*const BlendState = null,
+    write_mask: ColorWriteMask = .all,
+};
+
+pub const ComputePipelineDescriptor = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    label: StringView = .{},
+    layout: ?*PipelineLayout = null,
+    compute: ComputeState = .{},
+};
+
+pub const DeviceDescriptor = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    label: StringView = .{},
+    required_feature_count: usize = 0,
+    required_features: ?[*]const FeatureName = null,
+    required_limits: ?*const Limits = null,
+    default_queue: QueueDescriptor = .{},
+    device_lost_callback_info: DeviceLostCallbackInfo = .{},
+    uncaptured_error_callback_info: UncapturedErrorCallbackInfo = .{},
+};
+
+pub const RenderPassDescriptor = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    label: StringView = .{},
+    color_attachment_count: usize = 0,
+    color_attachments: ?[*]const RenderPassColorAttachment = null,
+    depth_stencil_attachment: ?*const RenderPassDepthStencilAttachment = null,
+    occlusion_query_set: ?*QuerySet = null,
+    timestamp_writes: ?*const PassTimestampWrites = null,
+};
+
+pub const TextureViewDescriptor = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    label: StringView = .{},
+    format: TextureFormat = .undef,
+    dimension: TextureViewDimension = .undef,
+    base_mip_level: u32 = 0,
+    mil_level_count: u32 = mip_level_count_undefined,
+    base_array_layer: u32 = 0,
+    array_layer_count: u32 = array_layer_count_undefined,
+    aspect: TextureAspect = .undef,
+    usage: TextureUsage = .none,
+};
+
+pub const VertexState = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    module: ?*ShaderModule = null,
+    entry_point: StringView = .{},
+    constant_count: usize = 0,
+    constants: ?[*]const ConstantEntry = null,
+    buffer_count: usize = 0,
+    buffers: ?[*]const VertexBufferLayout = null,
+};
+
+pub const FragmentState = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    module: ?*ShaderModule = null,
+    entry_point: StringView = .{},
+    constant_count: usize = 0,
+    constants: ?[*]const ConstantEntry = null,
+    target_count: usize = 0,
+    targets: ?[*]const ColorTargetState = null,
+};
+
+pub const RenderPipelineDescriptor = extern struct {
+    next_in_chain: ?*ChainedStruct = null,
+    label: StringView = .{},
+    layout: ?*PipelineLayout = null,
+    vertex: VertexState = .{},
+    primitive: PrimitiveState = .{},
+    depth_stencil: ?*const DepthStencilState = null,
+    multisample: MultisampleState = .{},
+    fragment: ?*const FragmentState = null,
 };
 
 test "verify abi" {
