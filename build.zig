@@ -43,4 +43,11 @@ pub fn build(b: *std.Build) void {
         }),
     });
     b.installArtifact(exe);
+
+    const wgpu_tests = b.addTest(.{
+        .root_module = wgpu_mod,
+    });
+    const run_wgpu_test = b.addRunArtifact(wgpu_tests);
+    const test_step = b.step("test", "Run unit tests");
+    test_step.dependOn(&run_wgpu_test.step);
 }

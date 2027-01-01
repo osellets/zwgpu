@@ -55,6 +55,7 @@ pub const AdapterType = enum(u32) {
     cpu = 0x00000003,
     unknown = 0x00000004,
     force32 = 0x7FFFFFFF,
+    _,
 };
 pub const AddressMode = enum(u32) {
     undef = 0x00000000, // undefined -> undef
@@ -124,6 +125,7 @@ pub const CallbackMode = enum(u32) {
     allow_process_events = 0x00000002,
     allow_spontaneous = 0x00000003,
     force32 = 0x7FFFFFFF,
+    _,
 };
 pub const CompareFunction = enum(u32) {
     undef = 0x00000000, // undefined -> undef
@@ -662,7 +664,7 @@ pub const MapMode = packed struct(u64) {
     read: bool = false,
     write: bool = false,
 
-    _pad: 62 = 0,
+    _pad: u62 = 0,
 };
 
 pub const ShaderStage = packed struct(u64) {
@@ -687,6 +689,8 @@ pub const TextureUsage = packed struct(u64) {
 
     _pad: u58 = 0,
 };
+
+pub const Proc = *const fn () callconv(.c) void;
 
 // Callbacks
 
@@ -1471,6 +1475,209 @@ pub const RenderPipelineDescriptor = extern struct {
     multisample: MultisampleState = .{},
     fragment: ?*const FragmentState = null,
 };
+
+// Global functions
+
+pub const createInstance = @extern(*const fn (descriptor: ?*const InstanceDescriptor) callconv(.c) ?*Instance, .{ .name = "wgpuCreateInstance" });
+pub const getInstanceFeatures = @extern(*const fn (features: *SupportedFeatures) callconv(.c) void, .{ .name = "wgpuGetInstanceFeatures" });
+pub const getInstanceLimits = @extern(*const fn (limits: *InstanceLimits) callconv(.c) Status, .{ .name = "wgpuGetInstanceLimits" });
+pub const hasInstanceFeature = @extern(*const fn (feature: InstanceFeatureName) callconv(.c) Bool, .{ .name = "wgpuHasInstanceFeature" });
+pub const getProcAddress = @extern(*const fn (proc_name: StringView) callconv(.c) Proc, .{ .name = "wgpuGetProcAddress" });
+
+// Methods
+
+pub const adapterGetFeatures = @extern(*const fn (adapter: *Adapter, features: *SupportedFeatures) callconv(.c) void, .{ .name = "wgpuAdapterGetFeatures" });
+pub const adapterGetInfo = @extern(*const fn (adapter: *Adapter, info: *AdapterInfo) callconv(.c) Status, .{ .name = "wgpuAdapterGetInfo" });
+pub const adapterGetLimits = @extern(*const fn (adapter: *Adapter, limits: *Limits) callconv(.c) Status, .{ .name = "wgpuAdapterGetLimits" });
+pub const adapterHasFeature = @extern(*const fn (adapter: *Adapter, feature: FeatureName) callconv(.c) Bool, .{ .name = "wgpuAdapterHasFeature" });
+pub const adapterRequestDevice = @extern(*const fn (adapter: *Adapter, descriptor: ?*DeviceDescriptor, callback_info: RequestDeviceCallbackInfo) callconv(.c) Future, .{ .name = "wgpuAdapterRequestDevice" });
+pub const adapterAddRef = @extern(*const fn (adapter: *Adapter) callconv(.c) void, .{ .name = "wgpuAdapterAddRef" });
+pub const adapterRelease = @extern(*const fn (adapter: *Adapter) callconv(.c) void, .{ .name = "wgpuAdapterRelease" });
+pub const adapterInfoFreeMembers = @extern(*const fn (adapter_info: AdapterInfo) callconv(.c) void, .{ .name = "wgpuAdapterInfoFreeMembers" });
+pub const bindGroupSetLabel = @extern(*const fn (bind_group: *BindGroup, label: StringView) callconv(.c) void, .{ .name = "wgpuBindGroupSetLabel" });
+pub const bindGroupAddRef = @extern(*const fn (bind_groupo: *BindGroup) callconv(.c) void, .{ .name = "wgpuBindGroupAddRef" });
+pub const bindGroupRelease = @extern(*const fn (bind_group: *BindGroup) callconv(.c) void, .{ .name = "wgpuBindGroupRelease" });
+pub const bindGroupLayoutSetLabel = @extern(*const fn (bind_group_layout: *BindGroupLayout, label: StringView) callconv(.c) void, .{ .name = "wgpuBindGroupLayoutSetLabel" });
+pub const bindGroupLayoutAddRef = @extern(*const fn (bind_group_layout: *BindGroupLayout) callconv(.c) void, .{ .name = "wgpuBindGroupLayoutAddRef" });
+pub const bindGroupLayoutRelease = @extern(*const fn (bind_group_layout: *BindGroupLayout) callconv(.c) void, .{ .name = "wgpuBindGroupLayoutRelease" });
+pub const bufferDestroy = @extern(*const fn (buffer: *Buffer) callconv(.c) void, .{ .name = "wgpuBufferDestroy" });
+pub const bufferGetConstMappedRange = @extern(*const fn (buffer: *Buffer, offset: usize, size: usize) callconv(.c) ?*const anyopaque, .{ .name = "wgpuBufferGetConstMappedRange" });
+pub const bufferGetMappedRange = @extern(*const fn (buffer: *Buffer, offset: usize, size: usize) callconv(.c) ?*anyopaque, .{ .name = "wgpuBufferGetMappedRange" });
+pub const bufferGetMapState = @extern(*const fn (buffer: *Buffer) callconv(.c) BufferMapState, .{ .name = "wgpuBufferGetMapState" });
+pub const bufferGetSize = @extern(*const fn (buffer: *Buffer) callconv(.c) u64, .{ .name = "wgpuBufferGetSize" });
+pub const bufferGetUsage = @extern(*const fn (buffer: *Buffer) callconv(.c) BufferUsage, .{ .name = "wgpuBufferGetUsage" });
+pub const bufferMapAsync = @extern(*const fn (buffer: *Buffer, mode: MapMode, offset: usize, size: usize, callback_info: BufferMapCallbackInfo) callconv(.c) Future, .{ .name = "wgpuBufferMapAsync" });
+pub const bufferReadMappedRange = @extern(*const fn (buffer: *Buffer, offset: usize, data: ?*anyopaque, size: usize) callconv(.c) Status, .{ .name = "wgpuBufferReadMappedRange" });
+pub const bufferSetLabel = @extern(*const fn (buffer: *Buffer, label: StringView) callconv(.c) void, .{ .name = "wgpuBufferSetLabel" });
+pub const bufferUnmap = @extern(*const fn (buffer: *Buffer) callconv(.c) void, .{ .name = "wgpuBufferUnmap" });
+pub const bufferWriteMappedRange = @extern(*const fn (buffer: *Buffer, offset: usize, data: ?*const anyopaque, size: usize) callconv(.c) Status, .{ .name = "wgpuBufferWriteMappedRange" });
+pub const bufferAddRef = @extern(*const fn (buffer: *Buffer) callconv(.c) void, .{ .name = "wgpuBufferAddRef" });
+pub const bufferRelease = @extern(*const fn (buffer: *Buffer) callconv(.c) void, .{ .name = "wgpuBufferRelease" });
+pub const commandEncoderBeginComputePass = @extern(*const fn (command_encoder: *CommandEncoder, descriptor: ?*const ComputePassDescriptor) callconv(.c) ComputePassDescriptor, .{ .name = "wgpuCommandEncoderBeginComputePass" });
+pub const commandEncoderBeginRenderPass = @extern(*const fn (command_encoder: *CommandEncoder, descriptor: *const RenderPassDescriptor) callconv(.c) *RenderPassEncoder, .{ .name = "wgpuCommandEncoderBeginRenderPass" });
+pub const commandEncoderClearBuffer = @extern(*const fn (command_encoder: *CommandEncoder, buffer: *Buffer, offfset: u64, size: u64) callconv(.c) void, .{ .name = "wgpuCommandEncoderClearBuffer" });
+pub const commandEncoderCopyBufferToBuffer = @extern(*const fn (command_encoder: *CommandEncoder, source: *Buffer, source_offset: u64, destination: *Buffer, destination_offset: u64, size: u64) callconv(.c) void, .{ .name = "wgpuCommandEncoderCopyBufferToBuffer" });
+pub const commandEncoderCopyBufferToTexture = @extern(*const fn (command_encoder: *CommandEncoder, source: *const TexelCopyTextureInfo, destination: *const TexelCopyBufferInfo, copy_size: *const Extent3D) callconv(.c) void, .{ .name = "wgpuCommandEncoderCopyBufferToTexture" });
+pub const commandEncoderCopyTextureToTexture = @extern(*const fn (command_encoder: *CommandEncoder, source: *const TexelCopyTextureInfo, destination: *const TexelCopyTextureInfo, copy_size: *const Extent3D) callconv(.c) void, .{ .name = "wgpuCommandEncoderCopyTextureToTexture" });
+pub const commandEncoderFinish = @extern(*const fn (command_encoder: *CommandEncoder, descriptor: ?*const CommandBufferDescriptor) callconv(.c) *CommandBuffer, .{ .name = "wgpuCommandEncoderFinish" });
+pub const commandEncoderInsertDebugMarker = @extern(*const fn (command_encoder: *CommandEncoder, marker_label: StringView) callconv(.c) void, .{ .name = "wgpuCommandEncoderInsertDebugMarker" });
+pub const commandEncoderPopDebugGroup = @extern(*const fn (command_encoder: *CommandEncoder) callconv(.c) void, .{ .name = "wgpuCommandEncoderPopDebugGroup" });
+pub const commandEncoderPushDebugGroup = @extern(*const fn (command_encoder: *CommandEncoder, group_label: StringView) callconv(.c) void, .{ .name = "wgpuCommandEncoderPushDebugGroup" });
+pub const commandEncoderResolveQuerySet = @extern(*const fn (command_encoder: *CommandEncoder, query_set: *QuerySet, first_query: u32, query_count: u32, destination: *Buffer, destination_offset: u64) callconv(.c) void, .{ .name = "wgpuCommandEncoderResolveQuerySet" });
+pub const commandEncoderSetLabel = @extern(*const fn (command_encoder: *CommandEncoder, label: StringView) callconv(.c) void, .{ .name = "wgpuCommandEncoderSetLabel" });
+pub const commandEncoderWriteTimestamp = @extern(*const fn (command_encoder: *CommandEncoder, query_set: *QuerySet, query_index: u32) callconv(.c) void, .{ .name = "wgpuCommandEncoderWriteTimestamp" });
+pub const commandEncoderAddRef = @extern(*const fn (command_encoder: *CommandEncoder) callconv(.c) void, .{ .name = "wgpuCommandEncoderAddRef" });
+pub const commandEncoderRelease = @extern(*const fn (command_encoder: *CommandEncoder) callconv(.c) void, .{ .name = "wgpuCommandEncoderRelease" });
+pub const computePassEncoderDispatchWorkgroups = @extern(*const fn (compute_pass_encoder: *ComputePassEncoder, workgroup_count_x: u32, workgroup_count_y: u32, workgroup_count_z: u32) callconv(.c) void, .{ .name = "wgpuComputePassEncoderDispatchWorkgroups" });
+pub const computePassEncoderDispatchWorkgroupsIndirect = @extern(*const fn (compute_pass_encoder: *ComputePassEncoder, indirect_buffer: *Buffer, indirect_offset: u64) callconv(.c) void, .{ .name = "wgpuComputePassEncoderDispatchWorkgroupsIndirect" });
+pub const computePassEncoderEnd = @extern(*const fn (compute_pass_encoder: *ComputePassEncoder) callconv(.c) void, .{ .name = "wgpuComputePassEncoderEnd" });
+pub const computePassEncoderInsertDebugMarker = @extern(*const fn (compute_pass_encoder: *ComputePassEncoder, marker_label: StringView) callconv(.c) void, .{ .name = "wgpuComputePassEncoderInsertDebugMarker" });
+pub const computePassEncoderPopDebugGroup = @extern(*const fn (compute_pass_encoder: *ComputePassEncoder) callconv(.c) void, .{ .name = "wgpuComputePassEncoderPopDebugGroup" });
+pub const computePassEncoderPushDebugGroup = @extern(*const fn (compute_pass_encoder: *ComputePassEncoder) callconv(.c) void, .{ .name = "wgpuComputePassEncoderPushDebugGroup" });
+pub const computePassEncoderSetBindGroup = @extern(*const fn (compute_pass_encoder: *ComputePassEncoder, group_index: u32, group: ?*BindGroup, dynamic_offset_count: usize, dynamic_offset: ?*const u32) callconv(.c) void, .{ .name = "wgpuComputePassEncoderSetBindGroup" });
+pub const computePassEncoderSetImmediates = @extern(*const fn (compute_pass_encoder: *ComputePassEncoder, offset: u32, data: ?*const anyopaque, size: usize) callconv(.c) void, .{ .name = "wgpuComputePassEncoderSetImmediates" });
+pub const computePassEncoderSetLabel = @extern(*const fn (compute_pass_encoder: *ComputePassEncoder, label: StringView) callconv(.c) void, .{ .name = "wgpuComputePassEncoderSetLabel" });
+pub const computePassEncoderSetPipeline = @extern(*const fn (compute_pass_encoder: *ComputePassEncoder, pipeline: *ComputePipeline) callconv(.c) void, .{ .name = "wgpuComputePassEncoderSetPipeline" });
+pub const computePassEncoderAddRef = @extern(*const fn (compute_pass_encoder: *ComputePassEncoder) callconv(.c) void, .{ .name = "wgpuComputePassEncoderAddRef" });
+pub const computePassEncoderRelease = @extern(*const fn (compute_pass_encoder: *ComputePassEncoder) callconv(.c) void, .{ .name = "wgpuComputePassEncoderRelease" });
+pub const computePipelineGetBindGroupLayout = @extern(*const fn (compute_pipeline: ?*ComputePipeline, group_index: u32) callconv(.c) *BindGroupLayout, .{ .name = "wgpuComputePipelineGetBindGroupLayout" });
+pub const computePipelineSetLabel = @extern(*const fn (compute_pipeline: *ComputePipeline, label: StringView) callconv(.c) void, .{ .name = "wgpuComputePipelineSetLabel" });
+pub const computePipelineAddRef = @extern(*const fn (compute_pipeline: *ComputePipeline) callconv(.c) void, .{ .name = "wgpuComputePipelineAddRef" });
+pub const computePipelineRelease = @extern(*const fn (compute_pipeline: *ComputePipeline) callconv(.c) void, .{ .name = "wgpuComputePipelineRelease" });
+pub const deviceCreateBindGroup = @extern(*const fn (device: *Device, descriptor: *const BindGroupDescriptor) callconv(.c) *BindGroup, .{ .name = "wgpuDeviceCreateBindGroup" });
+pub const deviceCreateBindGroupLayout = @extern(*const fn (device: *Device, descriptor: *const BindGroupLayoutDescriptor) callconv(.c) ?*BindGroupLayout, .{ .name = "wgpuDeviceCreateBindGroupLayout" });
+pub const deviceCreateBuffer = @extern(*const fn (device: *Device, descriptor: *const BufferDescriptor) callconv(.c) ?*Buffer, .{ .name = "wgpuDeviceCreateBuffer" });
+pub const deviceCreateCommandEncoder = @extern(*const fn (device: *Device, descriptor: ?*const CommandEncoderDescriptor) callconv(.c) *CommandEncoder, .{ .name = "wgpuDeviceCreateCommandEncoder" });
+pub const deviceCreateComputePipeline = @extern(*const fn (device: *Device, descriptor: *const ComputePipelineDescriptor) callconv(.c) *ComputePipeline, .{ .name = "wgpuDeviceCreateComputePipeline" });
+pub const deviceCreateComputePipelineAsync = @extern(*const fn (device: *Device, descriptor: *const ComputePipelineDescriptor, callback_info: CreateComputePipelineAsyncCallbackInfo) callconv(.c) Future, .{ .name = "wgpuDeviceCreateComputePipelineAsync" });
+pub const deviceCreatePipelineLayout = @extern(*const fn (device: *Device, descriptor: *const PipelineLayoutDescriptor) callconv(.c) *PipelineLayout, .{ .name = "wgpuDeviceCreatePipelineLayout" });
+pub const deviceCreateQuerySet = @extern(*const fn (device: *Device, descriptor: *const QuerySetDescriptor) callconv(.c) *QuerySet, .{ .name = "wgpuDeviceCreateQuerySet" });
+pub const deviceCreateRenderBundleEncoder = @extern(*const fn (device: *Device, descriptor: *const RenderBundleEncoderDescriptor) callconv(.c) *RenderBundleEncoder, .{ .name = "wgpuDeviceCreateRenderBundleEncoder" });
+pub const deviceCreateRenderPipeline = @extern(*const fn (device: *Device, descriptor: *const RenderPipelineDescriptor) callconv(.c) *RenderPipeline, .{ .name = "wgpuDeviceCreateRenderPipeline" });
+pub const deviceCreateRenderPipelineAsync = @extern(*const fn (device: *Device, descriptor: *const RenderPipelineDescriptor, callback_info: CreateRenderPipelineAsyncCallbackInfo) callconv(.c) Future, .{ .name = "wgpuDeviceCreateRenderPipelineAsync" });
+pub const deviceCreateSampler = @extern(*const fn (device: *Device, descriptor: *const SamplerDescriptor) callconv(.c) *Sampler, .{ .name = "wgpuDeviceCreateSampler" });
+pub const deviceCreateShaderModule = @extern(*const fn (device: *Device, descriptor: *const ShaderModuleDescriptor) callconv(.c) *ShaderModule, .{ .name = "wgpuDeviceCreateShaderModule" });
+pub const deviceCreateTexture = @extern(*const fn (device: *Device, descriptor: *const TextureDescriptor) callconv(.c) *Texture, .{ .name = "wgpuDeviceCreateTexture" });
+pub const deviceDestroy = @extern(*const fn (device: *Device) callconv(.c) void, .{ .name = "wgpuDeviceDestroy" });
+pub const deviceGetAdapterInfo = @extern(*const fn (device: *Device, adapter_info: *AdapterInfo) callconv(.c) Status, .{ .name = "wgpuDeviceGetAdapterInfo" });
+pub const deviceGetFeatures = @extern(*const fn (device: *Device, features: *SupportedFeatures) callconv(.c) void, .{ .name = "wgpuDeviceGetFeatures" });
+pub const deviceGetLimits = @extern(*const fn (device: *Device, limits: *Limits) callconv(.c) Status, .{ .name = "wgpuDeviceGetLimits" });
+pub const deviceGetLostFuture = @extern(*const fn (device: *Device) callconv(.c) Future, .{ .name = "wgpuDeviceGetLostFuture" });
+pub const deviceGetQueue = @extern(*const fn (device: *Device) callconv(.c) *Queue, .{ .name = "wgpuDeviceGetQueue" });
+pub const deviceHasFeature = @extern(*const fn (device: *Device, feature: FeatureName) callconv(.c) Bool, .{ .name = "wgpuDeviceHasFeature" });
+pub const devicePopErrorScope = @extern(*const fn (device: *Device, callback_info: PopErrorScopeCallbackInfo) callconv(.c) Future, .{ .name = "wgpuDevicePopErrorScope" });
+pub const devicePushErrorScope = @extern(*const fn (device: *Device, filter: ErrorFilter) callconv(.c) void, .{ .name = "wgpuDevicePushErrorScope" });
+pub const deviceSetLabel = @extern(*const fn (device: *Device, label: StringView) callconv(.c) void, .{ .name = "wgpuDeviceSetLabel" });
+pub const deviceAddRef = @extern(*const fn (device: *Device) callconv(.c) void, .{ .name = "wgpuDeviceAddRef" });
+pub const deviceRelease = @extern(*const fn (device: *Device) callconv(.c) void, .{ .name = "wgpuDeviceRelease" });
+pub const externalTextureSetLabel = @extern(*const fn (external_texture: *ExternalTexture, label: StringView) callconv(.c) void, .{ .name = "wgpuExternalTextureSetLabel" });
+pub const externalTextureAddRef = @extern(*const fn (external_texture: *ExternalTexture) callconv(.c) void, .{ .name = "wgpuExternalTextureAddRef" });
+pub const externalTextureRelease = @extern(*const fn (external_texture: *ExternalTexture) callconv(.c) void, .{ .name = "wgpuExternalTextureRelease" });
+pub const instanceCreateSurface = @extern(*const fn (instance: *Instance, descriptor: *const SurfaceDescriptor) callconv(.c) *Surface, .{ .name = "wgpuInstanceCreateSurface" });
+pub const instanceGetWGSLLanguageFeatures = @extern(*const fn (instance: *Instance, features: *SupportedWGSLLanguageFeatures) callconv(.c) void, .{ .name = "wgpuInstanceGetWGSLLanguageFeatures" });
+pub const instanceHasWGSLLanguageFeature = @extern(*const fn (instance: *Instance, feature: WGSLLanguageFeatureName) callconv(.c) Bool, .{ .name = "wgpuInstanceHasWGSLLanguageFeature" });
+pub const instanceProcessEvents = @extern(*const fn (instance: *Instance) callconv(.c) void, .{ .name = "wgpuInstanceProcessEvents" });
+pub const instanceRequestAdapter = @extern(*const fn (instance: *Instance, options: ?*const RequestAdapterOptions) callconv(.c) Future, .{ .name = "wgpuInstanceRequestAdapter" });
+pub const instanceWaitAny = @extern(*const fn (instance: *Instance, future_count: usize, futures: ?*FutureWaitInfo, timeout_ns: u64) callconv(.c) WaitStatus, .{ .name = "wgpuInstanceWaitAny" });
+pub const instanceAddRef = @extern(*const fn (instance: *Instance) callconv(.c) void, .{ .name = "wgpuInstanceAddRef" });
+pub const instanceRelease = @extern(*const fn (instance: *Instance) callconv(.c) void, .{ .name = "wgpuInstanceRelease" });
+pub const pipelineLayoutSetLabel = @extern(*const fn (pipeline_layout: *PipelineLayout, label: StringView) callconv(.c) void, .{ .name = "wgpuPipelineLayoutSetLabel" });
+pub const pipelineLayoutAddRef = @extern(*const fn (pipeline_layout: *PipelineLayout) callconv(.c) void, .{ .name = "wgpuPipelineLayoutAddRef" });
+pub const pipelineLayoutRelease = @extern(*const fn (pipeline_layout: *PipelineLayout) callconv(.c) void, .{ .name = "wgpuPipelineLayoutRelease" });
+pub const querySetDestroy = @extern(*const fn (query_set: *QuerySet) callconv(.c) void, .{ .name = "wgpuQuerySetDestroy" });
+pub const querySetGetType = @extern(*const fn (query_set: *QuerySet) callconv(.c) QueryType, .{ .name = "wgpuQuerySetGetType" });
+pub const querySetSetLabel = @extern(*const fn (query_set: *QuerySet, label: StringView) callconv(.c) void, .{ .name = "wgpuQuerySetSetLabel" });
+pub const querySetAddRef = @extern(*const fn (query_set: *QuerySet) callconv(.c) void, .{ .name = "wgpuQuerySetAddRef" });
+pub const querySetRelease = @extern(*const fn (query_set: *QuerySet) callconv(.c) void, .{ .name = "wgpuQuerySetRelease" });
+pub const queueOnSubmittedWorkDone = @extern(*const fn (queue: *Queue, callback_info: QueueWorkDoneCallbackInfo) callconv(.c) Future, .{ .name = "wgpuQueueOnSubmittedWorkDone" });
+pub const queueSetLabel = @extern(*const fn (queue: *Queue, label: StringView) callconv(.c) void, .{ .name = "wgpuQueueSetLabel" });
+pub const queueSubmit = @extern(*const fn (queue: *Queue, command_count: usize, commands: [*]const *CommandBuffer) callconv(.c) void, .{ .name = "wgpuQueueSubmit" });
+pub const queueWriteBuffer = @extern(*const fn (queue: *Queue, buffer: *Buffer, buffer_offset: u64, data: ?*const anyopaque, size: usize) callconv(.c) void, .{ .name = "wgpuQueueWriteBuffer" });
+pub const queueWriteTexture = @extern(*const fn (queue: *Queue, destination: *const TexelCopyTextureInfo, data: *const anyopaque, data_size: usize, data_layout: *const TexelCopyBufferLayout, write_size: *const Extent3D) callconv(.c) void, .{ .name = "wgpuQueueWriteTexture" });
+pub const queueAddRef = @extern(*const fn (queue: *Queue) callconv(.c) void, .{ .name = "wgpuQueueAddRef" });
+pub const queueRelease = @extern(*const fn (queue: *Queue) callconv(.c) void, .{ .name = "wgpuQueueRelease" });
+pub const renderBundleSetLabel = @extern(*const fn (render_bundle: *RenderBundle, label: StringView) callconv(.c) void, .{ .name = "wgpuRenderBundleSetLabel" });
+pub const renderBundleAddRef = @extern(*const fn (render_bundle: *RenderBundle) callconv(.c) void, .{ .name = "wgpuRenderBundleAddRef" });
+pub const renderBundleRelease = @extern(*const fn (render_bundle: *RenderBundle) callconv(.c) void, .{ .name = "wgpuRenderBundleRelease" });
+pub const renderBundleEncoderDraw = @extern(*const fn (render_bundle_encoder: *RenderBundleEncoder, vertex_count: u32, instance_count: u32, first_vertex: u32, first_instance: u32) callconv(.c) void, .{ .name = "wgpuRenderBundleEncoderDraw" });
+pub const renderBundleEncoderDrawIndexed = @extern(*const fn (render_bundle_encoder: *RenderBundleEncoder, index_count: u32, instance_count: u32, first_index: u32, base_bbvertex: i32, first_instance: u32) callconv(.c) void, .{ .name = "wgpuRenderBundleEncoderDrawIndexed" });
+pub const renderBundleEncoderDrawIndexedIndirect = @extern(*const fn (render_bundle_encoder: *RenderBundleEncoder, indirect_buffer: *Buffer, indirect_offset: u64) callconv(.c) void, .{ .name = "wgpuRenderBundleEncoderDrawIndexedIndirect" });
+pub const renderBundleEncoderDrawIndirect = @extern(*const fn (render_bundle_encoder: *RenderBundleEncoder, indirect_buffer: *Buffer, indirect_offset: u64) callconv(.c) void, .{ .name = "wgpuRenderBundleEncoderDrawIndirect" });
+pub const renderBundleEncoderFinish = @extern(*const fn (render_bundle_encoder: *RenderBundleEncoder, descriptor: ?*const RenderBundleDescriptor) callconv(.c) *RenderBundle, .{ .name = "wgpuRenderBundleEncoderFinish" });
+pub const renderBundleEncoderInsertDebugMarker = @extern(*const fn (render_bundle_encoder: *RenderBundleEncoder, marker_label: StringView) callconv(.c) void, .{ .name = "wgpuRenderBundleEncoderInsertDebugMarker" });
+pub const renderBundleEncoderPopDebugGroup = @extern(*const fn (render_bundle_encpder: *RenderBundleEncoder) callconv(.c) void, .{ .name = "wgpuRenderBundleEncoderPopDebugGroup" });
+pub const renderBundleEncoderPushDebugGroup = @extern(*const fn (render_bundle_encoder: *RenderBundleEncoder, group_label: StringView) callconv(.c) void, .{ .name = "wgpuRenderBundleEncoderPushDebugGroup" });
+pub const renderBundleEncoderSetBindGroup = @extern(*const fn (render_buhndle_encoder: *RenderBundleEncoder, group_index: u32, group: ?*BindGroup, dynamic_offset_count: usize, dynamic_offsets: *const u32) callconv(.c) void, .{ .name = "wgpuRenderBundleEncoderSetBindGroup" });
+pub const renderBundleEncoderSetImmediates = @extern(*const fn (render_bundle_encoder: *RenderBundleEncoder, offset: u32, data: *const anyopaque, size: usize) callconv(.c) void, .{ .name = "wgpuRenderBundleEncoderSetImmediates" });
+pub const renderBundleEncoderSetIndexBuffer = @extern(*const fn (render_bundle_encoder: *RenderBundleEncoder, buffer: *Buffer, format: IndexFormat, offset: u64, size: u64) callconv(.c) void, .{ .name = "wgpuRenderBundleEncoderSetIndexBuffer" });
+pub const renderBundleEncoderSetLabel = @extern(*const fn (render_bundle_encoder: *RenderBundleEncoder, lable: StringView) callconv(.c) void, .{ .name = "wgpuRenderBundleEncoderSetLabel" });
+pub const renderBundleEncoderSetPipeline = @extern(*const fn (render_bundle_encoder: *RenderBundleEncoder, pipeline: *RenderPipeline) callconv(.c) void, .{ .name = "wgpuRenderBundleEncoderSetPipeline" });
+pub const renderBundleEncoderSetVertexBuffer = @extern(*const fn (render_bundle_encoder: *RenderBundleEncoder, slot: u32, buffer: ?*Buffer, offset: u64, size: u64) callconv(.c) void, .{ .name = "wgpuRenderBundleEncoderSetVertexBuffer" });
+pub const renderBundleEncoderAddRef = @extern(*const fn (render_bundle_encoder: *RenderBundleEncoder) callconv(.c) void, .{ .name = "wgpuRenderBundleEncoderAddRef" });
+pub const renderBundleEncoderRelease = @extern(*const fn (render_bundle_encoder: *RenderBundleEncoder) callconv(.c) void, .{ .name = "wgpuRenderBundleEncoderRelease" });
+pub const renderPassEncoderBeginOcclusionQuery = @extern(*const fn (render_pass_encoder: *RenderPassEncoder, query_index: u32) callconv(.c) void, .{ .name = "wgpuRenderPassEncoderBeginOcclusionQuery" });
+pub const renderPassEncoderDraw = @extern(*const fn (render_pass_encoder: *RenderPassEncoder, vertex_count: u32, instance_count: u32, first_vertex: u32, first_instance: u32) callconv(.c) void, .{ .name = "wgpuRenderPassEncoderDraw" });
+pub const renderPassEncoderDrawIndexed = @extern(*const fn (render_pass_encoder: *RenderPassEncoder, index_count: u32, instance_count: u32, first_index: u32, base_vertex: i32, first_instance: u32) callconv(.c) void, .{ .name = "wgpuRenderPassEncoderDrawIndexed" });
+pub const renderPassEncoderDrawIndexedIndirect = @extern(*const fn (render_pass_encoder: *RenderPassEncoder, indirect_buffer: *Buffer, indirect_offset: u64) callconv(.c) void, .{ .name = "wgpuRenderPassEncoderDrawIndexedIndirect" });
+pub const renderPassEncoderDrawIndirect = @extern(*const fn (render_pass_encoder: *RenderPassEncoder, indirect_buffer: *Buffer, indirect_offset: u64) callconv(.c) void, .{ .name = "wgpuRenderPassEncoderDrawIndirect" });
+pub const renderPassEncoderEnd = @extern(*const fn (render_pass_encoder: *RenderPassEncoder) callconv(.c) void, .{ .name = "wgpuRenderPassEncoderEnd" });
+pub const renderPassEncoderEndOcclusionQuery = @extern(*const fn (render_pass_encoder: *RenderPassEncoder) callconv(.c) void, .{ .name = "wgpuRenderPassEncoderEndOcclusionQuery" });
+pub const renderPassEncoderExecuteBundles = @extern(*const fn (render_pass_encoder: *RenderPassEncoder, bundle_count: usize, bundles: *const *RenderBundle) callconv(.c) void, .{ .name = "wgpuRenderPassEncoderExecuteBundles" });
+pub const renderPassEncoderInsertDebugMarker = @extern(*const fn (render_pass_encoder: *RenderPassEncoder, marker_label: StringView) callconv(.c) void, .{ .name = "wgpuRenderPassEncoderInsertDebugMarker" });
+pub const renderPassEncoderPopDebugGroup = @extern(*const fn (render_pass_encoder: *RenderPassEncoder) callconv(.c) void, .{ .name = "wgpuRenderPassEncoderPopDebugGroup" });
+pub const renderPassEncoderPushDebugGroup = @extern(*const fn (render_pass_encoder: *RenderPassEncoder, group_label: StringView) callconv(.c) void, .{ .name = "wgpuRenderPassEncoderPushDebugGroup" });
+pub const renderPassEncoderSetBindGroup = @extern(*const fn (render_pass_encoder: *RenderPassEncoder, group_index: u32, group: ?*BindGroup, dynamic_offset_count: usize, dynamic_offsets: *const u32) callconv(.c) void, .{ .name = "wgpuRenderPassEncoderSetBindGroup" });
+pub const renderPassEncoderSetBlendConstant = @extern(*const fn (render_pass_encoder: *RenderPassEncoder, color: *const Color) callconv(.c) void, .{ .name = "wgpuRenderPassEncoderSetBlendConstant" });
+pub const renderPassEncoderSetImmediates = @extern(*const fn (render_pass_encoder: *RenderPassEncoder, offset: u32, data: *const anyopaque, size: usize) callconv(.c) void, .{ .name = "wgpuRenderPassEncoderSetImmediates" });
+pub const renderPassEncoderSetIndexBuffer = @extern(*const fn (render_pass_encoder: *RenderPassEncoder, buffer: *Buffer, format: IndexFormat, offset: u64, size: u64) callconv(.c) void, .{ .name = "wgpuRenderPassEncoderSetIndexBuffer" });
+pub const renderPassEncoderSetLabel = @extern(*const fn (render_pass_encoder: *RenderPassEncoder, label: StringView) callconv(.c) void, .{ .name = "wgpuRenderPassEncoderSetLabel" });
+pub const renderPassEncoderSetPipeline = @extern(*const fn (render_pass_encoder: *RenderPassEncoder, pipeline: *RenderPipeline) callconv(.c) void, .{ .name = "wgpuRenderPassEncoderSetPipeline" });
+pub const renderPassEncoderSetScissorRect = @extern(*const fn (render_pass_encoder: *RenderPassEncoder, x: u32, y: u32, width: u32, height: u32) callconv(.c) void, .{ .name = "wgpuRenderPassEncoderSetScissorRect" });
+pub const renderPassEncoderSetStencilReference = @extern(*const fn (render_pass_encoder: *RenderPassEncoder, reference: u32) callconv(.c) void, .{ .name = "wgpuRenderPassEncoderSetStencilReference" });
+pub const renderPassEncoderSetVertexBuffer = @extern(*const fn (render_pass_encoder: *RenderPassEncoder, slot: u32, buffer: ?*Buffer, offset: u64, size: u64) callconv(.c) void, .{ .name = "wgpuRenderPassEncoderSetVertexBuffer" });
+pub const renderPassEncoderSetViewport = @extern(*const fn (render_pass_encoder: *RenderPassEncoder, x: f32, y: f32, width: f32, height: f32, min_depth: f32, max_depth: f32) callconv(.c) void, .{ .name = "wgpuRenderPassEncoderSetViewport" });
+pub const renderPassEncoderAddRef = @extern(*const fn (render_pass_encoder: *RenderPassEncoder) callconv(.c) void, .{ .name = "wgpuRenderPassEncoderAddRef" });
+pub const renderPassEncoderRelease = @extern(*const fn (render_pass_encoder: *RenderPassEncoder) callconv(.c) void, .{ .name = "wgpuRenderPassEncoderRelease" });
+pub const renderPipelineGetBindGroupLayout = @extern(*const fn (render_pipeline: *RenderPipeline, group_index: u32) callconv(.c) *BindGroupLayout, .{ .name = "wgpuRenderPipelineGetBindGroupLayout" });
+pub const renderPipelineSetLabel = @extern(*const fn (render_pipeline: *RenderPipeline, lable: StringView) callconv(.c) void, .{ .name = "wgpuRenderPipelineSetLabel" });
+pub const renderPipelineAddRef = @extern(*const fn (render_pipeline: *RenderPipeline) callconv(.c) void, .{ .name = "wgpuRenderPipelineAddRef" });
+pub const renderPipelineRelease = @extern(*const fn (render_pipeline: *RenderPipeline) callconv(.c) void, .{ .name = "wgpuRenderPipelineRelease" });
+pub const samplerSetLabel = @extern(*const fn (sampler: *Sampler, label: StringView) callconv(.c) void, .{ .name = "wgpuSamplerSetLabel" });
+pub const samplerAddRef = @extern(*const fn (sampler: *Sampler) callconv(.c) void, .{ .name = "wgpuSamplerAddRef" });
+pub const samplerRelease = @extern(*const fn (sampler: *Sampler) callconv(.c) void, .{ .name = "wgpuSamplerRelease" });
+pub const shaderModuleGetCompilationInfo = @extern(*const fn (shader_module: *ShaderModule, callback_info: CompilationInfoCallbackInfo) callconv(.c) Future, .{ .name = "wgpuShaderModuleGetCompilationInfo" });
+pub const shaderModuleSetLabel = @extern(*const fn (shader_module: *ShaderModule, label: StringView) callconv(.c) void, .{ .name = "wgpuShaderModuleSetLabel" });
+pub const shaderModuleAddRef = @extern(*const fn (shader_module: *ShaderModule) callconv(.c) void, .{ .name = "wgpuShaderModuleAddRef" });
+pub const shaderModuleRelease = @extern(*const fn (shader_module: *ShaderModule) callconv(.c) void, .{ .name = "wgpuShaderModuleRelease" });
+pub const supportedFeaturesFreeMembers = @extern(*const fn (supported_features: SupportedFeatures) callconv(.c) void, .{ .name = "wgpuSupportedFeaturesFreeMembers" });
+pub const supportedInstanceFeaturesFreeMembers = @extern(*const fn (supported_instance_features: SupportedInstanceFeatures) callconv(.c) void, .{ .name = "wgpuSupportedInstanceFeaturesFreeMembers" });
+pub const supportedWGSLLanguageFeaturesFreeMembers = @extern(*const fn (supported_wgsl_language_features: SupportedWGSLLanguageFeatures) callconv(.c) void, .{ .name = "wgpuSupportedWGSLLanguageFeaturesFreeMembers" });
+pub const surfaceConfigure = @extern(*const fn (surface: *Surface, config: *const SurfaceConfiguration) callconv(.c) void, .{ .name = "wgpuSurfaceConfigure" });
+pub const surfaceGetCapabilities = @extern(*const fn (surface: *Surface, adapter: *Adapter, capabilities: *SurfaceCapabilities) callconv(.c) Status, .{ .name = "wgpuSurfaceGetCapabilities" });
+pub const surfaceGetCurrentTexture = @extern(*const fn (surface: *Surface, surface_texture: *SurfaceTexture) callconv(.c) void, .{ .name = "wgpuSurfaceGetCurrentTexture" });
+pub const surfacePresent = @extern(*const fn (surface: *Surface) callconv(.c) Status, .{ .name = "wgpuSurfacePresent" });
+pub const surfaceSetLabel = @extern(*const fn (surface: *Surface, label: StringView) callconv(.c) void, .{ .name = "wgpuSurfaceSetLabel" });
+pub const surfaceUnconfigure = @extern(*const fn (surface: *Surface) callconv(.c) void, .{ .name = "wgpuSurfaceUnconfigure" });
+pub const surfaceAddRef = @extern(*const fn (surface: *Surface) callconv(.c) void, .{ .name = "wgpuSurfaceAddRef" });
+pub const surfaceRelease = @extern(*const fn (surface: *Surface) callconv(.c) void, .{ .name = "wgpuSurfaceRelease" });
+pub const surfaceCapabilitiesFreeMembers = @extern(*const fn (surface_capabilities: SurfaceCapabilities) callconv(.c) void, .{ .name = "wgpuSurfaceCapabilitiesFreeMembers" });
+pub const textureCreateView = @extern(*const fn (texture: *Texture, descriptor: ?*const TextureViewDescriptor) callconv(.c) *TextureView, .{ .name = "wgpuTextureCreateView" });
+pub const textureDestroy = @extern(*const fn (texture: *Texture) callconv(.c) void, .{ .name = "wgpuTextureDestroy" });
+pub const textureGetDepthOrArrayLayers = @extern(*const fn (texture: *Texture) callconv(.c) u32, .{ .name = "wgpuTextureGetDepthOrArrayLayers" });
+pub const textureGetDimension = @extern(*const fn (texture: *Texture) callconv(.c) TextureDimension, .{ .name = "wgpuTextureGetDimension" });
+pub const textureGetFormat = @extern(*const fn (texture: *Texture) callconv(.c) TextureFormat, .{ .name = "wgpuTextureGetFormat" });
+pub const textureGetHeight = @extern(*const fn (texture: *Texture) callconv(.c) u32, .{ .name = "wgpuTextureGetHeight" });
+pub const textureGetMipLevelCount = @extern(*const fn (texture: *Texture) callconv(.c) u32, .{ .name = "wgpuTextureGetMipLevelCount" });
+pub const textureGetSampleCount = @extern(*const fn (texture: *Texture) callconv(.c) u32, .{ .name = "wgpuTextureGetSampleCount" });
+pub const textureGetTextureBindingViewDimension = @extern(*const fn (texture: *Texture) callconv(.c) TextureViewDimension, .{ .name = "wgpuTextureGetTextureBindingViewDimension" });
+pub const textureGetUsage = @extern(*const fn (texture: *Texture) callconv(.c) TextureUsage, .{ .name = "wgpuTextureGetUsage" });
+pub const textureGetWidth = @extern(*const fn (texture: *Texture) callconv(.c) u32, .{ .name = "wgpuTextureGetWidth" });
+pub const textureSetLabel = @extern(*const fn (texture: *Texture, lable: StringView) callconv(.c) void, .{ .name = "wgpuTextureSetLabel" });
+pub const textureAddRef = @extern(*const fn (texture: *Texture) callconv(.c) void, .{ .name = "wgpuTextureAddRef" });
+pub const textureRelease = @extern(*const fn (texture: *Texture) callconv(.c) void, .{ .name = "wgpuTextureRelease" });
+pub const textureViewSetLabel = @extern(*const fn (texture_view: *TextureView, label: StringView) callconv(.c) void, .{ .name = "wgpuTextureViewSetLabel" });
+pub const textureViewAddRef = @extern(*const fn (texture_view: *TextureView) callconv(.c) void, .{ .name = "wgpuTextureViewAddRef" });
+pub const textureViewRelease = @extern(*const fn (texture_view: *TextureView) callconv(.c) void, .{ .name = "wgpuTextureViewRelease" });
 
 test "verify abi" {
     std.testing.refAllDecls(@This());
