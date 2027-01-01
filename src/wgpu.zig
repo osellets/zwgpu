@@ -149,6 +149,7 @@ pub const CompilationMessageType = enum(u32) {
     warning = 0x00000002,
     info = 0x00000003,
     force32 = 0x7FFFFFFF,
+    _,
 };
 pub const ComponentSwizzle = enum(u32) {
     undef = 0x00000000, // undefined -> undef
@@ -299,6 +300,7 @@ pub const PredefinedColorSpace = enum(u32) {
     srgb = 0x00000001,
     display_p3 = 0x00000002,
     force32 = 0x7FFFFFFF,
+    _,
 };
 pub const PresentMode = enum(u32) {
     undef = 0x00000000, // undefined -> undef
@@ -321,6 +323,7 @@ pub const QueryType = enum(u32) {
     occlusion = 0x00000001,
     timestamp = 0x00000002,
     force32 = 0x7FFFFFFF,
+    _,
 };
 pub const QueueWorkDoneStatus = enum(u32) {
     success = 0x00000001,
@@ -354,7 +357,7 @@ pub const Status = enum(u32) {
     err = 0x00000002, // error -> err
     force32 = 0x7FFFFFFF,
 };
-pub const StencilOperation = enum(32) {
+pub const StencilOperation = enum(u32) {
     undef = 0x00000000, // undefined -> undef
     keep = 0x00000001,
     zero = 0x00000002,
@@ -407,6 +410,7 @@ pub const SurfaceGetCurrentTextureStatus = enum(u32) {
     lost = 0x00000005,
     err = 0x00000006, // error -> err
     force32 = 0x7FFFFFFF,
+    _,
 };
 pub const TextureAspect = enum(u32) {
     undef = 0x00000000, // undefined -> undef
@@ -551,6 +555,7 @@ pub const ToneMappingMode = enum(u32) {
     standard = 0x00000001,
     extended = 0x00000002,
     force32 = 0x7FFFFFFF,
+    _,
 };
 pub const VertexFormat = enum(u32) {
     uint8 = 0x00000001,
@@ -595,6 +600,7 @@ pub const VertexFormat = enum(u32) {
     Unorm10_10_10_2 = 0x00000028,
     Unorm8x4BGRA = 0x00000029,
     Force32 = 0x7FFFFFFF,
+    _,
 };
 pub const VertexStepMode = enum(u32) {
     undef = 0x00000000,
@@ -888,7 +894,7 @@ pub const BufferDescriptor = extern struct {
     next_in_chain: ?*ChainedStruct = null,
     label: StringView = .{},
     usage: BufferUsage = .none,
-    size: u46 = 0,
+    size: u64 = 0,
     mapped_at_creation: Bool = wgpu_false,
 };
 
@@ -1160,7 +1166,7 @@ pub const SurfaceSourceWindowsHWND = extern struct {
 pub const SurfaceSourceXCBWindow = extern struct {
     chain: ChainedStruct,
     connection: ?*anyopaque = null,
-    window: u32 = null,
+    window: u32 = 0,
 };
 
 pub const SurfaceSourceXlibWindow = extern struct {
@@ -1513,7 +1519,7 @@ pub const bufferUnmap = @extern(*const fn (buffer: *Buffer) callconv(.c) void, .
 pub const bufferWriteMappedRange = @extern(*const fn (buffer: *Buffer, offset: usize, data: ?*const anyopaque, size: usize) callconv(.c) Status, .{ .name = "wgpuBufferWriteMappedRange" });
 pub const bufferAddRef = @extern(*const fn (buffer: *Buffer) callconv(.c) void, .{ .name = "wgpuBufferAddRef" });
 pub const bufferRelease = @extern(*const fn (buffer: *Buffer) callconv(.c) void, .{ .name = "wgpuBufferRelease" });
-pub const commandEncoderBeginComputePass = @extern(*const fn (command_encoder: *CommandEncoder, descriptor: ?*const ComputePassDescriptor) callconv(.c) ComputePassDescriptor, .{ .name = "wgpuCommandEncoderBeginComputePass" });
+pub const commandEncoderBeginComputePass = @extern(*const fn (command_encoder: *CommandEncoder, descriptor: ?*const ComputePassDescriptor) callconv(.c) *ComputePassEncoder, .{ .name = "wgpuCommandEncoderBeginComputePass" });
 pub const commandEncoderBeginRenderPass = @extern(*const fn (command_encoder: *CommandEncoder, descriptor: *const RenderPassDescriptor) callconv(.c) *RenderPassEncoder, .{ .name = "wgpuCommandEncoderBeginRenderPass" });
 pub const commandEncoderClearBuffer = @extern(*const fn (command_encoder: *CommandEncoder, buffer: *Buffer, offfset: u64, size: u64) callconv(.c) void, .{ .name = "wgpuCommandEncoderClearBuffer" });
 pub const commandEncoderCopyBufferToBuffer = @extern(*const fn (command_encoder: *CommandEncoder, source: *Buffer, source_offset: u64, destination: *Buffer, destination_offset: u64, size: u64) callconv(.c) void, .{ .name = "wgpuCommandEncoderCopyBufferToBuffer" });
@@ -1533,7 +1539,7 @@ pub const computePassEncoderDispatchWorkgroupsIndirect = @extern(*const fn (comp
 pub const computePassEncoderEnd = @extern(*const fn (compute_pass_encoder: *ComputePassEncoder) callconv(.c) void, .{ .name = "wgpuComputePassEncoderEnd" });
 pub const computePassEncoderInsertDebugMarker = @extern(*const fn (compute_pass_encoder: *ComputePassEncoder, marker_label: StringView) callconv(.c) void, .{ .name = "wgpuComputePassEncoderInsertDebugMarker" });
 pub const computePassEncoderPopDebugGroup = @extern(*const fn (compute_pass_encoder: *ComputePassEncoder) callconv(.c) void, .{ .name = "wgpuComputePassEncoderPopDebugGroup" });
-pub const computePassEncoderPushDebugGroup = @extern(*const fn (compute_pass_encoder: *ComputePassEncoder) callconv(.c) void, .{ .name = "wgpuComputePassEncoderPushDebugGroup" });
+pub const computePassEncoderPushDebugGroup = @extern(*const fn (compute_pass_encoder: *ComputePassEncoder, group_label: StringView) callconv(.c) void, .{ .name = "wgpuComputePassEncoderPushDebugGroup" });
 pub const computePassEncoderSetBindGroup = @extern(*const fn (compute_pass_encoder: *ComputePassEncoder, group_index: u32, group: ?*BindGroup, dynamic_offset_count: usize, dynamic_offset: ?*const u32) callconv(.c) void, .{ .name = "wgpuComputePassEncoderSetBindGroup" });
 pub const computePassEncoderSetImmediates = @extern(*const fn (compute_pass_encoder: *ComputePassEncoder, offset: u32, data: ?*const anyopaque, size: usize) callconv(.c) void, .{ .name = "wgpuComputePassEncoderSetImmediates" });
 pub const computePassEncoderSetLabel = @extern(*const fn (compute_pass_encoder: *ComputePassEncoder, label: StringView) callconv(.c) void, .{ .name = "wgpuComputePassEncoderSetLabel" });
