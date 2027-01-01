@@ -1577,7 +1577,7 @@ pub const instanceCreateSurface = @extern(*const fn (instance: *Instance, descri
 pub const instanceGetWGSLLanguageFeatures = @extern(*const fn (instance: *Instance, features: *SupportedWGSLLanguageFeatures) callconv(.c) void, .{ .name = "wgpuInstanceGetWGSLLanguageFeatures" });
 pub const instanceHasWGSLLanguageFeature = @extern(*const fn (instance: *Instance, feature: WGSLLanguageFeatureName) callconv(.c) Bool, .{ .name = "wgpuInstanceHasWGSLLanguageFeature" });
 pub const instanceProcessEvents = @extern(*const fn (instance: *Instance) callconv(.c) void, .{ .name = "wgpuInstanceProcessEvents" });
-pub const instanceRequestAdapter = @extern(*const fn (instance: *Instance, options: ?*const RequestAdapterOptions) callconv(.c) Future, .{ .name = "wgpuInstanceRequestAdapter" });
+pub const instanceRequestAdapter = @extern(*const fn (instance: *Instance, options: ?*const RequestAdapterOptions, callback_info: RequestAdapterCallbackInfo) callconv(.c) Future, .{ .name = "wgpuInstanceRequestAdapter" });
 pub const instanceWaitAny = @extern(*const fn (instance: *Instance, future_count: usize, futures: ?*FutureWaitInfo, timeout_ns: u64) callconv(.c) WaitStatus, .{ .name = "wgpuInstanceWaitAny" });
 pub const instanceAddRef = @extern(*const fn (instance: *Instance) callconv(.c) void, .{ .name = "wgpuInstanceAddRef" });
 pub const instanceRelease = @extern(*const fn (instance: *Instance) callconv(.c) void, .{ .name = "wgpuInstanceRelease" });
